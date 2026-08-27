@@ -1,38 +1,167 @@
-# Anto Jerome A Portfolio Terminal
+# Anto Jerome A — Software Engineer & Full-Stack Developer Portfolio
 
-A zero-dependency, browser-based Linux workstation portfolio. The direct-open artifact is `index.html`; it works without a server, network connection, or build step. It combines a file explorer, editor tabs, an information panel, and an interactive terminal over one shared virtual filesystem.
+A modern, production-grade developer portfolio built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and an **Interactive Linux Workstation Terminal Emulator**.
 
-## Quick start
+---
 
-1. Open `index.html` directly in a current Chrome, Firefox, Safari, or Edge browser.
-2. Type `guide` after the boot sequence.
-3. Explore `projects`, `skills`, `experience`, and `contact` from the virtual filesystem.
+## 🚀 Overview
 
-## VS Code workflow
+This portfolio showcases the engineering work, system architectures, and technical background of **Anto Jerome A**, including:
 
-```bash
-npm install
-npm run dev
-npm run build
-npm run preview
-npm run lint
+- **Sentinel AI**: AI-powered multi-camera surveillance system with YOLOv8 object detection, zone threat analysis, RTSP video streaming, and async WebSocket alerts.
+- **DeepSea AI**: Environmental DNA (eDNA) bioinformatics platform leveraging hybrid CNN + BiLSTM deep learning models and PostGIS spatial mapping.
+- **Industry Experience**: Software Developer Intern at Smartail Pvt. Ltd., engineering reusable mathematical AST parsers and expression evaluation routines.
+- **Achievements**: 1st Place Winner at Make-a-thon 3.0 (outperforming 100+ teams), Mapathon 2025 GIS recognition, and StartupTN Smart Card recipient.
+- **Interactive Terminal**: An integrated Linux workstation terminal emulator enabling recruiters and engineers to explore files, run simulated diagnostics (`neofetch`, `projects`, `skills`), and download the verified resume.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
+- **UI Library**: [React 19](https://react.dev/)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Animations**: [Framer Motion](https://www.framer.com/motion/)
+- **Deployment**: [Vercel](https://vercel.com/) (Single repository, zero-config deployment)
+
+---
+
+## 📁 Project Structure
+
+```text
+portfolio/
+├── app/
+│   ├── layout.tsx            # Root layout with fonts, metadata, OpenGraph, JSON-LD
+│   ├── page.tsx              # Main high-impact portfolio page
+│   ├── projects/
+│   │   └── page.tsx          # Deep-dive project specifications & topology
+│   ├── experience/
+│   │   └── page.tsx          # Career history & academic coursework
+│   ├── contact/
+│   │   └── page.tsx          # Standalone contact portal
+│   ├── api/
+│   │   └── contact/
+│   │       └── route.ts      # Contact form Route Handler with bot protection
+│   ├── globals.css           # Tailwind & terminal glow styles
+│   ├── robots.ts             # SEO robots rules
+│   └── sitemap.ts            # Dynamic sitemap generator
+│
+├── components/
+│   ├── layout/
+│   │   ├── Navbar.tsx        # Responsive header with mobile drawer & terminal trigger
+│   │   └── Footer.tsx        # Developer footer with socials and status
+│   ├── sections/
+│   │   ├── Hero.tsx          # Dynamic hero banner with CTAs and verified photo
+│   │   ├── About.tsx         # Engineering narrative and focus areas
+│   │   ├── Skills.tsx        # Categorized skill matrix with interactive filter
+│   │   ├── Projects.tsx      # Sentinel AI and DeepSea AI cards & pipelines
+│   │   ├── Experience.tsx    # Smartail internship timeline & AST parsing impact
+│   │   ├── Achievements.tsx  # Hackathons, competitions & certifications
+│   │   └── Contact.tsx       # Contact portal & direct communication channels
+│   ├── terminal/
+│   │   ├── TerminalModal.tsx # Expandable terminal overlay
+│   │   ├── TerminalWidget.tsx# Fully featured interactive terminal emulator
+│   │   └── terminalCommands.ts# Preserved terminal commands (neofetch, cat, guide)
+│   └── ui/
+│       ├── Badge.tsx         # Reusable skill & status badges
+│       ├── Button.tsx        # Accessible interactive buttons
+│       ├── Card.tsx          # Glassmorphic card containers
+│       └── SectionHeading.tsx# Standardized section headings
+│
+├── data/
+│   ├── profile.ts            # Typed developer profile data
+│   ├── projects.ts           # Project details, architectures, and dataflows
+│   ├── experience.ts         # Internship and education records
+│   ├── skills.ts             # Technical skills matrix
+│   └── achievements.ts       # Competitions and certifications
+│
+├── lib/
+│   ├── utils.ts              # ClassName merge utilities
+│   └── types.ts              # TypeScript interface definitions
+│
+├── public/
+│   ├── anto-profile.jpeg     # Profile photograph
+│   └── Anto_Jerome_A_Resume.pdf # Official PDF resume
+│
+├── .env.example              # Environment variables template
+├── next.config.ts            # Next.js configuration
+├── tailwind.config.ts        # Tailwind theme extensions
+└── tsconfig.json             # TypeScript compiler settings
 ```
 
-Vite treats the root `index.html` as the application entry point and writes its production build to `dist/`. The source is intentionally kept in one portable file: CSS, semantic markup, and modular JavaScript sections are embedded so the direct-open version has identical behavior.
+---
 
-## Architecture
+## 💻 Local Development
 
-- `index.html`: accessible UI, responsive styles, virtual filesystem, parser, persistence, and terminal rendering.
-- `public/Anto_Jerome_A_Resume.pdf`: supplied resume used by the real `download resume` command.
-- `src/components`, `src/styles`, and `src/scripts`: reserved modular extension points when the standalone artifact is later split into source modules.
-- `assets` and `public`: asset locations for future additions; no external assets are required by the portable terminal.
-- `package.json`: Vite development/build/preview and code-quality scripts.
-- `eslint.config.js` and `.prettierrc.json`: lint and formatting configuration.
+### 1. Clone the repository
+```bash
+git clone <repository-url>
+cd portfolio
+```
 
-## Persistence and accessibility
+### 2. Install dependencies
+```bash
+npm install
+```
 
-Command history and files made through `mkdir`/`touch` are saved under a namespaced `localStorage` key. Use `reset` to clear saved user files and history. The terminal input is keyboard-operable, output is announced politely to assistive technology, controls carry labels, and contrast exceeds WCAG AA.
+### 3. Start development server
+```bash
+npm run dev
+```
 
-## Terminal commands
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-Start with `guide`. Core commands include `ls`, `cd`, `cat`, `pwd`, `history`, `neofetch`, `date`, `grep`, `download resume`, and `open github`. Project folders contain Markdown documentation, architecture/pipeline references, stack, features, challenges, and simulated scripts. `Ctrl+K` opens commands, `Ctrl+P` opens files, `Ctrl+B` toggles the explorer, and `Ctrl+J` toggles the terminal.
+---
+
+## 🏗️ Production Build
+
+To test and create an optimized production build locally:
+
+```bash
+npm run build
+npm run start
+```
+
+---
+
+## ⚙️ Environment Variables
+
+Copy `.env.example` to `.env.local` (optional, the portfolio works out of the box with zero required environment variables):
+
+```bash
+cp .env.example .env.local
+```
+
+| Variable | Description | Default |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Public canonical site URL for SEO metadata | `https://anto-jerome-portfolio.vercel.app` |
+| `CONTACT_EMAIL_RECEIVER` | Destination email address for `/api/contact` | `aantojerome@gmail.com` |
+| `RESEND_API_KEY` | (Optional) Resend API key for automated email delivery | `none` |
+
+---
+
+## 🚢 Deployment to Vercel (Recommended)
+
+This portfolio is structured for **zero-config single-project deployment** on Vercel:
+
+1. Push this repository to your **GitHub** account:
+   ```bash
+   git add .
+   git commit -m "feat: upgrade portfolio to Next.js 15 App Router"
+   git push origin master
+   ```
+
+2. Visit **[vercel.com](https://vercel.com/)** and log in with GitHub.
+3. Click **"Add New Project"** and import the `portfolio` repository.
+4. Framework Preset will be automatically detected as **Next.js**.
+5. Click **"Deploy"**.
+
+Your portfolio will build and deploy in seconds on high-speed global edge networks.
+
+---
+
+## 📄 License
+
+MIT License — Copyright (c) Anto Jerome A.

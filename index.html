@@ -1,0 +1,322 @@
+<!doctype html>
+<!--
+  PORTFOLIO LINUX TERMINAL
+  Customise PROFILE and PROJECTS in the script below. Replace the placeholder name,
+  links, email, bio, skills, education, and project details with your own information.
+  This file is deliberately standalone: open it directly from your Desktop/PORTFOLIO folder.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08110c" />
+    <meta name="description" content="Anto Jerome A - Backend Developer portfolio terminal." />
+    <meta property="og:title" content="Anto Jerome A - Backend Developer" />
+    <meta property="og:description" content="An interactive Linux terminal portfolio for Anto Jerome A." />
+    <title>Anto Jerome A - Backend Developer</title>
+    <style>
+      :root { --bg:#050806; --panel:#08110c; --line:#1d4229; --green:#7dff9a; --soft:#b8c9bb; --dim:#5f8368; --yellow:#ffe28a; --red:#ff9494; }
+      * { box-sizing:border-box; }
+      html, body { height:100%; margin:0; background:#040806; color:var(--green); font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; }
+      body { overflow:hidden; background-image:linear-gradient(rgba(13,40,27,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(13,40,27,.25) 1px,transparent 1px); background-size:34px 34px; }
+      .shell { display:grid; grid-template-rows:auto 1fr; height:100dvh; max-width:1480px; margin:auto; border:1px solid #1a3925; background:rgba(5,11,8,.9); box-shadow:0 18px 70px rgba(0,0,0,.55); backdrop-filter:blur(8px); }
+      .bar { display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:0 12px; border-bottom:1px solid var(--line); background:rgba(9,20,14,.92); color:var(--soft); font-size:12px; }
+      .brand { display:flex; align-items:center; gap:9px; min-width:0; }
+      .dots { display:flex; gap:5px; } .dot { width:9px; height:9px; border-radius:50%; background:var(--dim); } .dot:first-child{background:#f87878}.dot:nth-child(2){background:#f2c96e}.dot:nth-child(3){background:#7edc8b}
+      .title { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      button { color:var(--green); background:transparent; border:1px solid var(--line); border-radius:3px; padding:5px 8px; font:inherit; cursor:pointer; }
+      button:hover, button:focus-visible { background:#12301a; outline:2px solid var(--green); outline-offset:2px; }
+      .terminal { overflow:auto; padding:clamp(14px, 3vw, 32px); font-size:clamp(13px, 1.75vw, 16px); line-height:1.55; scrollbar-color:var(--line) var(--bg); }
+      #output { white-space:pre-wrap; overflow-wrap:anywhere; min-height:calc(100% - 32px); }
+      .line { display:block; } .dim { color:var(--dim); } .warn { color:var(--yellow); } .error { color:var(--red); } .heading { color:#e4ff9a; }
+      .prompt-line { display:flex; align-items:baseline; gap:7px; min-width:0; margin-top:2px; }
+      .prompt { color:var(--green); white-space:nowrap; } .path { color:#75cfff; }
+      #command { min-width:0; flex:1; padding:0; color:var(--soft); border:0; outline:0; background:transparent; caret-color:var(--green); font:inherit; line-height:inherit; }
+      .cursor-hint { width:8px; height:1.1em; background:var(--green); animation:blink 1s step-end infinite; pointer-events:none; }
+      #command:focus + .cursor-hint { display:none; } @keyframes blink { 50%{opacity:0} }
+      .boot { color:var(--soft); } .boot-ok { color:var(--green); } .ascii { color:#83e6ff; line-height:1.2; }
+      .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+      @media (max-width:480px) { .bar { min-height:40px; padding:0 8px; } .title { max-width:180px; } .terminal { padding:12px; font-size:13px; } button { padding:4px 6px; } }
+      @media (min-width:1025px) { body { padding:20px; } .shell { height:calc(100dvh - 40px); box-shadow:0 0 70px rgba(61,255,120,.07),0 18px 70px rgba(0,0,0,.55); } }
+      @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; scroll-behavior:auto !important; } }
+      .shell { grid-template-rows:auto minmax(220px,1fr) 5px minmax(180px,34vh) 24px; }
+      .workspace { display:grid; grid-template-columns:220px 5px minmax(0,1fr) 5px 190px; min-height:0; overflow:hidden; }
+      .pane { min-width:0; background:rgba(7,15,11,.78); }
+      .explorer,.inspector { overflow:auto; border-color:var(--line); scrollbar-width:thin; scrollbar-color:#2d5639 #07100b; }
+      .explorer { border-right:1px solid var(--line); }.inspector { border-left:1px solid var(--line); }
+      .pane-title { display:flex; justify-content:space-between; align-items:center; height:34px; padding:0 9px; border-bottom:1px solid var(--line); color:var(--soft); font-size:11px; letter-spacing:.08em; }
+      .icon-button { border:0; padding:2px 5px; font-size:14px; line-height:1; }.root-path { padding:9px; color:var(--dim); font-size:11px; border-bottom:1px solid #14311d; overflow:hidden; text-overflow:ellipsis; }
+      .file-tree { padding:7px 5px 16px; font-size:12px; }.tree-item { display:flex; align-items:center; gap:6px; width:100%; padding:4px 6px; border:0; border-radius:2px; color:var(--soft); text-align:left; font:inherit; cursor:pointer; }.tree-item:hover,.tree-item:focus-visible,.tree-item.active { background:#153720; color:var(--green); outline:0; }.tree-item.folder { color:#9ec5ab; }.tree-item.level-1{padding-left:18px}.tree-item.level-2{padding-left:31px}.tree-item .glyph{width:12px;color:#74c5e7}
+      .editor { display:grid; grid-template-rows:35px 1fr; min-height:0; background:#07100b; }.tabs { display:flex; overflow:auto; border-bottom:1px solid var(--line); background:#08130d; }.tab { display:flex; align-items:center; gap:8px; padding:0 10px; min-width:120px; border:0; border-right:1px solid #17331f; border-radius:0; color:var(--dim); white-space:nowrap; }.tab.active { color:var(--soft); background:#0b1810; border-top:2px solid #62d894; }.tab-close{color:var(--dim)}.editor-body{display:grid;grid-template-columns:48px minmax(0,1fr);overflow:auto;}.line-numbers{padding:14px 8px;text-align:right;color:#496653;background:#08130d;border-right:1px solid #132d1b;font-size:12px;line-height:1.6;user-select:none}.editor-content{margin:0;padding:14px 18px;color:#c9d9cd;font:13px/1.6 "SFMono-Regular",Consolas,monospace;white-space:pre-wrap;tab-size:2}.editor-content .comment{color:#668d70}.editor-content .keyword{color:#7ccfff}.editor-content .heading{color:#d7ea8a}.inspector-content{padding:12px;color:var(--soft);font-size:12px;line-height:1.65}.inspector-content h2{margin:0 0 10px;color:#d6eea0;font-size:13px}.inspector-content .meta{color:var(--dim);font-size:11px}.badge{display:inline-block;margin:3px 3px 0 0;padding:2px 5px;border:1px solid #28573a;color:#9ee8b1;font-size:10px}
+      .dragbar{background:#102416;position:relative;z-index:3}.dragbar:hover,.dragbar:active{background:#3d8c56}.drag-x{cursor:col-resize}.drag-y{cursor:row-resize}.terminal{padding:12px clamp(14px,2vw,24px);font-size:13px;line-height:1.45;min-height:0}.terminal #output{min-height:0}.statusbar{display:flex;align-items:center;gap:14px;padding:0 9px;overflow:hidden;background:#0c2817;color:#b8d5c1;font-size:10px;white-space:nowrap}.online{margin-left:auto;color:#8dff9f}.palette-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:start center;padding-top:12vh;background:rgba(0,0,0,.55)}.palette-backdrop[hidden]{display:none}.palette{width:min(620px,calc(100vw - 28px));border:1px solid #3d7650;background:#0a140e;box-shadow:0 20px 60px #000}.palette input{width:100%;padding:14px;border:0;border-bottom:1px solid var(--line);outline:0;background:#0d1d13;color:var(--soft);font:14px inherit}.palette-results{max-height:300px;overflow:auto;padding:6px}.palette-option{display:block;width:100%;border:0;border-radius:2px;padding:9px;text-align:left;color:var(--soft);font:13px inherit}.palette-option:hover,.palette-option.active{background:#153720;color:var(--green)}
+      .explorer.collapsed,.inspector.collapsed{display:none}.workspace.explorer-off{grid-template-columns:0 0 minmax(0,1fr) 5px 190px}.workspace.inspector-off{grid-template-columns:220px 5px minmax(0,1fr) 0 0}.workspace.explorer-off.inspector-off{grid-template-columns:0 0 minmax(0,1fr) 0 0}
+      @media(max-width:768px){body{background:#050806}.shell{grid-template-rows:auto minmax(160px,1fr) 5px minmax(230px,42vh) 24px;border:0}.workspace{grid-template-columns:0 0 minmax(0,1fr) 0 0}.explorer,.inspector,.drag-x{display:none}.editor-content{font-size:12px;padding:12px}.terminal{font-size:12px}.bar .title{max-width:250px}.statusbar{gap:9px}.statusbar span:nth-child(3),.statusbar span:nth-child(4),.statusbar span:nth-child(5){display:none}}
+      .desktop-top{position:fixed;inset:0 0 auto;z-index:8;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:28px;padding:0 12px;background:rgba(3,8,6,.82);border-bottom:1px solid rgba(132,213,158,.18);color:#c6d9ca;font-size:11px;backdrop-filter:blur(8px)}.desktop-app-name{color:#8ed9a2}.desktop-status{justify-self:end;color:#9cb6a2}.desktop-clock{font-variant-numeric:tabular-nums}.desktop-icons{position:fixed;z-index:2;top:54px;left:18px;display:grid;gap:13px;width:102px}.desktop-icon{display:grid;justify-items:center;gap:5px;border:0;border-radius:4px;padding:6px;color:#d6e4d9;background:transparent;font-size:11px;text-shadow:0 1px 2px #000}.desktop-icon:hover,.desktop-icon:focus-visible{background:rgba(65,130,82,.25);outline:1px solid rgba(133,231,158,.5)}.desktop-icon-glyph{display:grid;place-items:center;width:40px;height:34px;border:1px solid #41865a;border-radius:4px;background:rgba(8,27,15,.85);color:#8df2aa;font-size:15px;box-shadow:0 5px 12px rgba(0,0,0,.3)}.folder-glyph{color:#8cc7df;font-size:23px}.dock{position:fixed;z-index:9;bottom:15px;left:50%;display:flex;gap:7px;padding:7px;transform:translateX(-50%);border:1px solid rgba(145,214,164,.25);border-radius:7px;background:rgba(4,13,8,.76);box-shadow:0 12px 30px rgba(0,0,0,.38);backdrop-filter:blur(10px)}.dock button{display:grid;place-items:center;width:34px;height:34px;padding:0;border-color:#234c30;background:#0a1d11;color:#9de9b1;font-size:12px}.dock button:hover{transform:translateY(-2px);background:#153720}.shell{position:fixed;z-index:5;inset:10vh 10vw 9vh 135px;height:auto;max-width:none;margin:0;border:1px solid #245136;border-radius:4px;background:rgba(5,13,9,.89);box-shadow:0 22px 70px rgba(0,0,0,.62);backdrop-filter:blur(12px)}body{background-color:#07140b;background-image:radial-gradient(ellipse at 70% 18%,rgba(43,107,73,.23),transparent 37%),linear-gradient(120deg,rgba(3,14,9,.45),rgba(14,41,25,.18)),repeating-linear-gradient(105deg,transparent 0 19px,rgba(104,168,121,.035) 20px 21px);background-size:auto,auto,34px 34px}.monitor-window{position:fixed;z-index:11;right:8vw;top:12vh;width:min(440px,calc(100vw - 36px));min-height:280px;border:1px solid #356143;background:rgba(5,15,9,.94);box-shadow:0 18px 56px rgba(0,0,0,.65);resize:both;overflow:auto}.monitor-bar{display:flex;justify-content:space-between;align-items:center;height:35px;padding:0 9px;border-bottom:1px solid #24472e;background:#0a1910;color:#c9dbce;font-size:12px;cursor:move}.monitor-bar .dot{display:inline-block;margin-right:4px}.monitor-bar button{border:0;padding:3px 6px}.monitor-body{padding:12px;color:#bcd1c1;font-size:12px}.monitor-head,.process-row{display:grid;grid-template-columns:1fr 94px;gap:10px}.monitor-head{padding-bottom:7px;border-bottom:1px solid #24472e;color:#84ad90}.process-row{padding:6px 0;border-bottom:1px solid rgba(37,75,47,.52)}.meters{margin-top:14px}.meters>div{margin:8px 0}.meters b{display:block;height:6px;margin-top:4px;background:linear-gradient(90deg,#56d97a 47%,#163f24 47%);border-radius:4px}.meters .ram-meter{background:linear-gradient(90deg,#7cd4ee 26%,#163f24 26%)}.meters .disk-meter{background:linear-gradient(90deg,#e6c66f 28%,#163f24 28%)}.monitor-foot{margin-top:15px;color:#71957a;font-size:11px}@media(max-width:768px){.desktop-icons{display:none}.desktop-top{height:25px}.desktop-status{display:none}.shell{inset:30px 0 0;height:calc(100dvh - 30px);border:0;border-radius:0}.dock{bottom:8px}.monitor-window{top:55px;right:12px;left:12px;width:auto;resize:none}}
+      .shell.maximized{inset:28px 0 24px;border-radius:0}.dock button.active{background:#1a4b29;color:#d8ffe0;box-shadow:inset 0 -2px #7dff9a}@media(max-width:768px){.shell.maximized{inset:25px 0 0}}
+      .shell[hidden]{display:none!important}
+      .terminal{position:relative}.terminal-profile{position:absolute;top:12px;right:clamp(14px,2vw,24px);display:flex;align-items:center;gap:9px;padding:6px 9px;border:1px solid rgba(116,204,137,.28);border-radius:4px;background:rgba(8,24,14,.8);color:var(--soft);font-size:10px;line-height:1.25}.terminal-profile img{width:30px;height:30px;object-fit:cover;object-position:center 24%;border:1px solid #74c98b;border-radius:50%}.terminal-profile strong{display:block;color:#e0f4e3;font-size:11px}.terminal-profile span{color:var(--dim)}.terminal-profile + #output{padding-top:48px}.desktop-identity{position:fixed;right:22px;top:65px;z-index:2;display:flex;align-items:center;gap:10px;color:#c6d9ca;font-size:11px;text-shadow:0 1px 2px #000}.desktop-identity img{width:42px;height:42px;object-fit:cover;object-position:center 24%;border:1px solid rgba(125,255,154,.65);border-radius:50%;box-shadow:0 0 0 4px rgba(83,177,105,.12)}.desktop-identity strong{display:block;color:#dff5e3}.desktop-identity span{color:#8db39a}@media(max-width:768px){.terminal-profile{right:12px}.desktop-identity{top:42px;right:12px}.desktop-identity img{width:34px;height:34px}.desktop-identity div{display:none}}
+      .login-screen{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:8px;background:linear-gradient(rgba(2,9,5,.4),rgba(2,9,5,.62)),radial-gradient(circle at 72% 23%,rgba(79,138,100,.26),transparent 32%),#061009;color:#dbe9de;text-align:center}.login-clock{font-size:clamp(46px,8vw,92px);font-weight:300;letter-spacing:.04em}.login-date{margin-bottom:16px;color:#abc0b0;font-size:14px}.login-panel{width:min(330px,calc(100vw - 34px));padding:22px;border:1px solid rgba(137,210,157,.3);border-radius:6px;background:rgba(7,20,12,.72);box-shadow:0 20px 70px rgba(0,0,0,.48);backdrop-filter:blur(13px)}.profile-photo{width:88px;height:88px;object-fit:cover;object-position:center 24%;border:2px solid #72c98b;border-radius:50%;box-shadow:0 0 0 5px rgba(87,174,111,.14)}.login-panel h1{margin:11px 0 2px;font-size:17px;letter-spacing:.08em}.login-panel p{margin:0 0 16px;color:#9db4a3;font-size:12px}.login-panel label{display:block;margin:10px 0;color:#c5d8c9;text-align:left;font-size:11px}.login-panel input{width:100%;margin-top:5px;padding:9px;border:1px solid #31563c;border-radius:3px;outline:0;background:#07120b;color:#e0f4e3;font:13px inherit}.login-panel input:focus{border-color:#7ee598;box-shadow:0 0 0 2px rgba(105,218,133,.16)}.login-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:15px}.login-actions button,.power-controls button{border-color:#346541;background:#0b1f11;color:#bfe6c8}.login-actions button:first-child{background:#1c5930;color:#fff}.login-error{min-height:16px!important;margin:8px 0 0!important;color:#ffaaa0!important}.login-hint{margin:12px 0 0!important;color:#dbcf9c!important;line-height:1.5}.power-controls{position:absolute;right:16px;bottom:14px;display:flex;gap:7px}.power-controls button{font-size:10px}.login-screen.fade-out{opacity:0;pointer-events:none;transition:opacity .38s ease}.login-screen[hidden]{display:none}body:not(.logged-in) .desktop-top,body:not(.logged-in) .desktop-icons,body:not(.logged-in) .shell,body:not(.logged-in) .dock{display:none}
+    </style>
+  </head>
+  <body>
+    <section class="login-screen" id="login-screen" aria-label="Portfolio workstation login">
+      <div class="login-clock" id="login-clock"></div><div class="login-date" id="login-date"></div>
+      <form class="login-panel" id="login-form">
+        <img class="profile-photo" src="public/anto-profile.jpeg" alt="Anto Jerome A" />
+        <h1>ANTO JEROME A</h1><p>Portfolio Linux</p>
+        <label>Username<input id="login-username" autocomplete="username" required /></label>
+        <label>Password<input id="login-password" type="password" autocomplete="current-password" required /></label>
+        <p class="login-error" id="login-error" role="alert"></p>
+        <div class="login-actions"><button type="submit">Log In</button><button id="hint-button" type="button">Hint</button></div>
+        <p class="login-hint" id="login-hint" hidden>Username: Think of ANTO + a small clue.<br />Password: the username and password use the same value.</p>
+      </form>
+      <div class="power-controls" aria-label="Session controls"><button type="button">Suspend</button><button type="button">Restart</button><button type="button">Shut Down</button></div>
+    </section>
+    <header class="desktop-top" aria-label="Desktop system bar"><span>Activities</span><span class="desktop-app-name">anto@portfolio</span><span class="desktop-clock" id="desktop-clock"></span><span class="desktop-status">● NET&nbsp;&nbsp; ◔ 100%</span></header>
+    <aside class="desktop-identity" aria-label="Signed-in profile"><img src="public/anto-profile.jpeg" alt="" /><div><strong>ANTO JEROME A</strong><span>Backend Developer</span></div></aside>
+    <nav class="desktop-icons" aria-label="Desktop shortcuts">
+      <button type="button" class="desktop-icon" data-open="terminal"><span class="desktop-icon-glyph">&gt;_</span><span>Terminal</span></button>
+      <button type="button" class="desktop-icon" data-open="portfolio"><span class="desktop-icon-glyph folder-glyph">▰</span><span>Portfolio</span></button>
+      <button type="button" class="desktop-icon" data-open="projects"><span class="desktop-icon-glyph folder-glyph">▰</span><span>Projects</span></button>
+      <button type="button" class="desktop-icon" data-open="resume"><span class="desktop-icon-glyph">PDF</span><span>Resume</span></button>
+      <button type="button" class="desktop-icon" data-open="monitor"><span class="desktop-icon-glyph">▥</span><span>System Monitor</span></button>
+    </nav>
+    <main class="shell" aria-label="Interactive portfolio Linux terminal">
+      <header class="bar">
+        <div class="brand"><span class="dots"><button id="close-shell" class="dot" type="button" aria-label="Close terminal window" title="Close"></button><button id="minimize-shell" class="dot" type="button" aria-label="Minimize terminal window" title="Minimize"></button><button id="maximize-shell" class="dot" type="button" aria-label="Maximize terminal window" title="Maximize or restore"></button></span><span class="title">anto@portfolio: ~ <span class="dim">| File Edit View Terminal Help</span></span></div>
+        <button id="fullscreen" type="button" aria-label="Enter fullscreen terminal" title="Toggle fullscreen">[ ]</button>
+      </header>
+      <section class="workspace" aria-label="Portfolio workstation">
+        <aside class="explorer pane" id="explorer" aria-label="File explorer">
+          <div class="pane-title"><span>EXPLORER</span><button class="icon-button" id="collapse-explorer" type="button" aria-label="Collapse file explorer" title="Collapse explorer">&lt;</button></div>
+          <div class="root-path">/home/anto/portfolio</div>
+          <nav id="file-tree" class="file-tree" aria-label="Portfolio files"></nav>
+        </aside>
+        <div class="dragbar drag-x" id="left-resize" aria-hidden="true"></div>
+        <section class="editor pane" id="editor" aria-label="Code editor" tabindex="0">
+          <div class="tabs" id="tabs" aria-label="Open editor tabs"></div>
+          <div class="editor-body"><div class="line-numbers" id="line-numbers" aria-hidden="true"></div><pre id="editor-content" class="editor-content" aria-label="Open file content"></pre></div>
+        </section>
+        <div class="dragbar drag-x right-drag" id="right-resize" aria-hidden="true"></div>
+        <aside class="inspector pane" id="inspector" aria-label="File information">
+          <div class="pane-title"><span>PORTFOLIO STATUS</span><button class="icon-button" id="collapse-inspector" type="button" aria-label="Collapse information panel" title="Collapse info panel">&gt;</button></div>
+          <div id="inspector-content" class="inspector-content"></div>
+        </aside>
+      </section>
+      <div class="dragbar drag-y" id="terminal-resize" aria-hidden="true"></div>
+      <section class="terminal" id="terminal" aria-label="Terminal output and command input" tabindex="-1">
+        <div class="terminal-profile" aria-label="Terminal user profile"><img src="public/anto-profile.jpeg" alt="" /><div><strong>ANTO JEROME A</strong><span>anto@portfolio</span></div></div>
+        <div id="output" role="log" aria-live="polite" aria-atomic="false"></div>
+        <form class="prompt-line" id="form" autocomplete="off">
+          <label class="sr-only" for="command">Enter a terminal command</label>
+          <span class="prompt" id="prompt"></span><input id="command" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" /><span class="cursor-hint" aria-hidden="true"></span>
+        </form>
+      </section>
+      <footer class="statusbar" aria-label="Editor status"><span id="position-status">Ln 1, Col 1</span><span>UTF-8</span><span>LF</span><span id="file-status">Markdown</span><span>Spaces: 2</span><span>Portfolio Linux</span><span class="online">● ONLINE</span></footer>
+    </main>
+    <div class="palette-backdrop" id="palette-backdrop" hidden>
+      <section class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+        <input id="palette-input" type="search" placeholder="&gt; Search commands..." autocomplete="off" />
+        <div id="palette-results" class="palette-results" role="listbox"></div>
+      </section>
+    </div>
+    <section class="monitor-window desktop-window" id="monitor-window" hidden aria-label="Simulated system monitor">
+      <header class="monitor-bar window-handle"><span><i class="dot"></i><i class="dot"></i><i class="dot"></i> System Monitor</span><button id="close-monitor" type="button" aria-label="Close system monitor">x</button></header>
+      <div class="monitor-body"><div class="monitor-head"><span>Processes</span><span>CPU&nbsp;&nbsp;MEM</span></div><div id="process-list"></div><div class="meters"><div><span>CPU (simulated)</span><b id="cpu-meter"></b></div><div><span>RAM 4.2 / 16 GB</span><b class="ram-meter"></b></div><div><span>Disk 72 / 256 GB</span><b class="disk-meter"></b></div><div class="monitor-foot">Uptime 14 days, 03:17 &nbsp; | &nbsp; Network connected</div></div></div>
+    </section>
+    <nav class="dock" aria-label="Application dock"><button data-open="terminal" type="button" title="Terminal">&gt;_</button><button data-open="portfolio" type="button" title="File manager">▰</button><button data-open="projects" type="button" title="Projects">⌘</button><button data-open="monitor" type="button" title="System monitor">▥</button><button data-open="resume" type="button" title="Download resume">PDF</button></nav>
+    <script>
+      (() => {
+        'use strict';
+        // Resume data is centralised here so terminal content stays consistent.
+        const PROFILE = {
+          name: 'ANTO JEROME A', username: 'anto', role: 'Backend Developer',
+          email: 'aantojerome@gmail.com', phone: '+91 6374390337', location: 'Chennai, India',
+          bio: 'Backend Developer with strong proficiency in Java, SQL, RESTful API development, and database systems. Experienced in building AI-powered surveillance platforms and intelligent data processing pipelines. Strong understanding of cybersecurity fundamentals, computer networks, data structures, and software engineering principles.\n\nCareer focus: backend development, AI systems, and cybersecurity.',
+          education: 'Bachelor of Technology in Information Technology\nSt. Joseph\'s College of Engineering\n2023 - Present\nCGPA: 7.92 / 10\n\nHigher Secondary Education\nSt. Mary\'s Anglo Indian Higher Secondary School\n2023\nPercentage: 74%\n\nRelevant coursework: not specified in resume.',
+          experience: 'Software Developer Intern\nSmartail Pvt. Ltd. | Chennai | Aug 2025\n\n- Developed and implemented a reusable mathematical expression parser for an AI-based grading platform.\n- Resolved symbolic parsing issues involving mathematical functions and nested expressions.\n- Improved expression evaluation accuracy by integrating structured token-processing logic into the grading engine.',
+          skills: 'LANGUAGES\nJava | SQL | Python | HTML | CSS | JavaScript\n\nBACKEND\nRESTful API Development | HTTP | JSON Processing\n\nCYBERSECURITY\nNetwork Security | OWASP Top 10 | Burp Suite | Linux\n\nCORE CS\nData Structures and Algorithms | Object-Oriented Programming | Computer Networks\n\nSYSTEMS & TOOLS\nAWS | Docker | Git | GitHub | VS Code\n\nProficiency ratings were not explicitly provided in the resume.',
+          achievements: 'First Place - Make-a-thon 3.0\nLed technical solution development among 100+ participating teams.\n\nMapathon 2025\nSelected as a notable participant for presenting an innovative GIS-based mapping solution.\n\nStartupTN Smart Card Recipient\nRecognized for a validated startup idea.',
+          certifications: 'AWS Cloud 101\nCisco Networking\nNPTEL Systems Security'
+        };
+        const PROJECTS = {
+          'sentinel-ai': { title:'Sentinel AI', tag:'AI-Powered Surveillance and Monitoring System', stack:'Next.js | FastAPI | REST API | PostgreSQL | YOLOv8 | OpenCV | RTSP | Docker', description:'An AI-powered surveillance and monitoring system for home, office, and school environments.', features:'- Detection of unauthorized entry\n- Accident detection\n- Crowd formation detection\n- Fire detection\n- REST APIs and alerts\n- Multiple camera support', challenges:'Project challenges were not specified in the resume.', demo:'\n  CAMERA 01  [LIVE]  ----------------\n  [ frame ] -> YOLOv8 -> [ alert engine ]\n                   |\n             monitored events\n', visual:'\n  +-----------+      +-------------+      +--------+\n  | RTSP CAM  | ---> | DETECTION   | ---> | ALERT  |\n  +-----------+      +-------------+      +--------+\n\n  Sentinel AI monitoring pipeline online.\n' },
+          'deepsea-ai': { title:'DeepSea AI', tag:'Environmental DNA Analysis Platform', stack:'Next.js | Express.js | FastAPI | REST API | PostgreSQL/PostGIS | CNN | BiLSTM | Docker', description:'An environmental DNA analysis platform for biological sequence processing and species identification.', features:'- Biological sequence processing\n- Species identification\n- Reusable processing modules', challenges:'Project challenges were not specified in the resume.', demo:'\n  eDNA sample -> sequence processing -> species signal\n       ~~~~~~          [ CNN + BiLSTM ]       [ result ]\n', visual:'\n  [ eDNA ] ===> [ processing modules ] ===> [ species identification ]\n     ~ ~ ~              CNN + BiLSTM                 *\n\n  DeepSea AI analysis pipeline ready.\n' }
+        };
+
+        const HOME = '/home/' + PROFILE.username + '/portfolio';
+        const KEY = 'portfolio-terminal-state-v1';
+        const output = document.getElementById('output');
+        const terminal = document.getElementById('terminal');
+        const form = document.getElementById('form');
+        const input = document.getElementById('command');
+        const promptEl = document.getElementById('prompt');
+        let cwd = HOME;
+        let history = [];
+        let historyIndex = 0;
+        let userNodes = {};
+
+        const baseNodes = () => {
+          const nodes = {
+            '/': { type:'dir' }, '/README.txt': { type:'file', content:'Welcome to ' + PROFILE.name + "'s terminal portfolio.\n\nStart with: guide\nUseful commands: ls, cd, cat, pwd, neofetch, help\nThis is a client-side simulation: explore freely." },
+            '/home': { type:'dir' }, ['/home/' + PROFILE.username]: { type:'dir' }, [HOME]: { type:'dir' }, [HOME + '/README.txt']: { type:'file', content:'ANTO JEROME A | Backend Developer\nJava | APIs | Cybersecurity | AI Systems\n\nType guide to begin.' },
+            [HOME + '/about']: { type:'dir' }, [HOME + '/about/about.txt']: { type:'file', content:PROFILE.bio },
+            [HOME + '/skills']: { type:'dir' }, [HOME + '/skills/skills.txt']: { type:'file', content:PROFILE.skills },
+            [HOME + '/contact']: { type:'dir' }, [HOME + '/contact/contact.txt']: { type:'file', content:'Email: ' + PROFILE.email + '\nPhone: ' + PROFILE.phone + '\nLocation: ' + PROFILE.location + '\nLinkedIn: available on resume\nGitHub: available on resume\nLeetCode: available on resume' },
+            [HOME + '/education']: { type:'dir' }, [HOME + '/education/education.txt']: { type:'file', content:PROFILE.education },
+            [HOME + '/experience']: { type:'dir' }, [HOME + '/experience/experience.txt']: { type:'file', content:PROFILE.experience },
+            [HOME + '/achievements']: { type:'dir' }, [HOME + '/achievements/achievements.txt']: { type:'file', content:PROFILE.achievements },
+            [HOME + '/certifications']: { type:'dir' }, [HOME + '/certifications/certifications.txt']: { type:'file', content:PROFILE.certifications },
+            [HOME + '/projects']: { type:'dir' }, [HOME + '/resume.pdf']: { type:'file', content:'Use: download resume' }
+          };
+          Object.entries(PROJECTS).forEach(([slug, project]) => {
+            const path = HOME + '/projects/' + slug;
+            nodes[path] = { type:'dir' };
+            nodes[path + '/README.txt'] = { type:'file', content:project.title + '\n' + project.tag + '\n\n' + project.description + '\n\nTry: cat tech_stack.txt\nTry: ./run_project.sh' };
+            nodes[path + '/README.md'] = { type:'file', content:'# ' + project.title + '\n\n' + project.tag + '\n\n' + project.description + '\n\n## Technology\n' + project.stack.split(' | ').map(item => '- ' + item).join('\n') };
+            nodes[path + '/tech_stack.txt'] = { type:'file', content:project.stack };
+            nodes[path + '/features.txt'] = { type:'file', content:project.features };
+            nodes[path + '/challenges.txt'] = { type:'file', content:project.challenges };
+            nodes[path + '/' + (slug === 'sentinel-ai' ? 'architecture.txt' : 'pipeline.txt')] = { type:'file', content:project.visual };
+            nodes[path + '/demo.txt'] = { type:'file', content:project.demo, className:'ascii' };
+            nodes[path + '/run_project.sh'] = { type:'script', content:project.visual, executable:true };
+            nodes[path + '/run.sh'] = { type:'script', content:project.visual, executable:true };
+          });
+          return nodes;
+        };
+        let nodes = baseNodes();
+        const safeStorage = {
+          get() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) { return {}; } },
+          set(value) { try { localStorage.setItem(KEY, JSON.stringify(value)); } catch (_) { print('Warning: browser storage is unavailable.', 'warn'); } }
+        };
+        function restore() { const saved = safeStorage.get(); userNodes = saved.nodes || {}; history = Array.isArray(saved.history) ? saved.history.slice(-100) : []; nodes = { ...baseNodes(), ...userNodes }; }
+        function persist() { safeStorage.set({ nodes:userNodes, history:history.slice(-100) }); }
+        const workspace = document.querySelector('.workspace');
+        const tree = document.getElementById('file-tree');
+        const tabs = document.getElementById('tabs');
+        const editorContent = document.getElementById('editor-content');
+        const lineNumbers = document.getElementById('line-numbers');
+        const inspectorContent = document.getElementById('inspector-content');
+        const paletteBackdrop = document.getElementById('palette-backdrop');
+        const paletteInput = document.getElementById('palette-input');
+        const paletteResults = document.getElementById('palette-results');
+        const openFiles = [];
+        const expanded = new Set([HOME, HOME + '/projects']);
+        let activeFile = HOME + '/README.txt';
+        let paletteItems = [];
+        function fileName(path) { return path.split('/').pop(); }
+        function getFileContent(path) { const node = nodes[path]; if (!node) return 'File unavailable.'; if (node.type === 'script') return '#!/usr/bin/env portfolio-sh\n\n' + node.content; return node.content || ''; }
+        function openFile(path) {
+          const node = nodes[path]; if (!node) return; if (node.type === 'dir') { expanded.has(path) ? expanded.delete(path) : expanded.add(path); renderExplorer(); return; }
+          if (!openFiles.includes(path)) openFiles.push(path); activeFile = path; renderEditor(); renderExplorer();
+        }
+        function renderExplorer() {
+          tree.replaceChildren();
+          const add = (path, level) => { const node = nodes[path]; const button = document.createElement('button'); button.type = 'button'; button.className = 'tree-item ' + (node.type === 'dir' ? 'folder ' : 'file ') + 'level-' + level + (path === activeFile ? ' active' : ''); const glyph = document.createElement('span'); glyph.className = 'glyph'; glyph.textContent = node.type === 'dir' ? (expanded.has(path) ? 'v' : '>') : '·'; const label = document.createElement('span'); label.textContent = fileName(path) + (node.type === 'dir' ? '/' : ''); button.append(glyph, label); button.addEventListener('click', () => openFile(path)); tree.appendChild(button); if (node.type === 'dir' && expanded.has(path)) children(path).forEach(child => add(child, level + 1)); };
+          const root = document.createElement('button'); root.type = 'button'; root.className = 'tree-item folder'; root.textContent = 'v portfolio'; root.addEventListener('click', () => { expanded.has(HOME) ? expanded.delete(HOME) : expanded.add(HOME); renderExplorer(); }); tree.appendChild(root); if (expanded.has(HOME)) children(HOME).forEach(child => add(child, 1));
+        }
+        function renderEditor() {
+          if (!activeFile) return; const content = getFileContent(activeFile); editorContent.textContent = content; const lines = Math.max(1, content.split('\n').length); lineNumbers.textContent = Array.from({ length:lines }, (_, index) => index + 1).join('\n'); tabs.replaceChildren(); openFiles.forEach(path => { const tab = document.createElement('button'); tab.type = 'button'; tab.className = 'tab' + (path === activeFile ? ' active' : ''); tab.textContent = fileName(path); const close = document.createElement('span'); close.className = 'tab-close'; close.textContent = ' x'; tab.append(close); tab.addEventListener('click', event => { if (event.target === close) { const index = openFiles.indexOf(path); openFiles.splice(index, 1); activeFile = openFiles[Math.max(0, index - 1)] || HOME + '/README.txt'; renderEditor(); renderExplorer(); } else { activeFile = path; renderEditor(); renderExplorer(); } }); tabs.appendChild(tab); }); const node = nodes[activeFile]; document.getElementById('file-status').textContent = activeFile.endsWith('.md') ? 'Markdown' : activeFile.endsWith('.sh') ? 'Shell Script' : 'Text'; inspectorContent.replaceChildren(); const title = document.createElement('h2'); title.textContent = fileName(activeFile); const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = relative(activeFile); const type = document.createElement('div'); type.textContent = node && node.type === 'script' ? 'Executable simulation' : 'Portfolio document'; inspectorContent.append(title, meta, type); if (activeFile.includes('sentinel-ai')) ['Next.js','FastAPI','YOLOv8','OpenCV','Docker'].forEach(item => { const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = item; inspectorContent.appendChild(badge); }); if (activeFile.includes('deepsea-ai')) ['Next.js','FastAPI','CNN','BiLSTM','Docker'].forEach(item => { const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = item; inspectorContent.appendChild(badge); });
+        }
+        function openPalette(mode) { const files = Object.keys(nodes).filter(path => nodes[path].type !== 'dir' && path.startsWith(HOME)); const actions = [{ label:'Open About', action:() => openFile(HOME + '/about/about.txt') },{ label:'Open Skills', action:() => openFile(HOME + '/skills/skills.txt') },{ label:'Open Experience', action:() => openFile(HOME + '/experience/experience.txt') },{ label:'Open Projects', action:() => openFile(HOME + '/projects/sentinel-ai/README.md') },{ label:'Open Terminal', action:() => input.focus() },{ label:'Download Resume', action:() => execute('download resume') },{ label:'Toggle Explorer', action:toggleExplorer },{ label:'Toggle Terminal', action:toggleTerminal }]; paletteItems = mode === 'files' ? files.map(path => ({ label:relative(path), action:() => openFile(path) })) : actions; paletteInput.value = mode === 'files' ? '> Search files...' : ''; paletteInput.placeholder = mode === 'files' ? '> Search files...' : '> Search commands...'; paletteBackdrop.hidden = false; renderPalette(); paletteInput.focus(); }
+        function renderPalette() { const query = paletteInput.value.replace(/^>\s*/, '').toLowerCase(); const matches = paletteItems.filter(item => item.label.toLowerCase().includes(query)); paletteResults.replaceChildren(); matches.forEach((item, index) => { const option = document.createElement('button'); option.type = 'button'; option.className = 'palette-option' + (index === 0 ? ' active' : ''); option.textContent = item.label; option.addEventListener('click', () => { paletteBackdrop.hidden = true; item.action(); }); paletteResults.appendChild(option); }); }
+        function toggleExplorer() { document.getElementById('explorer').classList.toggle('collapsed'); workspace.classList.toggle('explorer-off'); }
+        function toggleInspector() { document.getElementById('inspector').classList.toggle('collapsed'); workspace.classList.toggle('inspector-off'); }
+        function toggleTerminal() { terminal.hidden = !terminal.hidden; document.getElementById('terminal-resize').hidden = terminal.hidden; if (!terminal.hidden) startTerminal(); }
+        function normalize(path) { let raw = path || cwd; if (raw === '~') raw = HOME; else if (raw.startsWith('~/')) raw = HOME + raw.slice(1); else if (!raw.startsWith('/')) raw = cwd + '/' + raw; const parts = []; raw.split('/').forEach(part => { if (!part || part === '.') return; if (part === '..') parts.pop(); else parts.push(part); }); return '/' + parts.join('/'); }
+        function relative(path) { return path === HOME ? '~' : path.startsWith(HOME + '/') ? '~' + path.slice(HOME.length) : path; }
+        function children(path) { const prefix = path === '/' ? '/' : path + '/'; return Object.keys(nodes).filter(key => key !== path && key.startsWith(prefix) && !key.slice(prefix.length).includes('/')).sort(); }
+        function print(text = '', className = '') { const el = document.createElement('div'); el.className = 'line ' + className; el.textContent = text; output.appendChild(el); }
+        function updatePrompt() { promptEl.innerHTML = PROFILE.username + '@portfolio:<span class="path">' + relative(cwd) + '</span>$'; }
+        function scrollBottom() { terminal.scrollTop = terminal.scrollHeight; }
+        function error(text) { print(text, 'error'); }
+        function resolve(args, fallback = '') { return normalize(args[0] || fallback); }
+        function list(path, all) { const node = nodes[path]; if (!node) return error('ls: cannot access \'' + relative(path) + '\': No such file or directory'); if (node.type !== 'dir') return print(all ? '-rw-r--r--  ' + path.split('/').pop() : path.split('/').pop()); const items = children(path); if (all) print('.\n..' + (items.length ? '\n' + items.map(item => (nodes[item].type === 'dir' ? 'drwxr-xr-x  ' : '-rw-r--r--  ') + item.split('/').pop() + (nodes[item].type === 'dir' ? '/' : '')).join('\n') : '')); else print(items.map(item => item.split('/').pop() + (nodes[item].type === 'dir' ? '/' : '')).join('  ')); }
+        function help() { print(`COMMANDS\n  ls [-la] [path]       list files\n  cd [path]             change directory\n  cat <file>            read a file\n  pwd / date            system information\n  mkdir / touch / rm    manage saved virtual files\n  echo / grep           print or search text\n  history / clear       terminal controls\n  guide / profile       portfolio tour and system profile\n  download resume       download Anto's supplied resume\n  open <github|linkedin|leetcode>   link availability\n  sudo / apt            safe simulated commands\n  reset                 clear saved files and history\n\nTIP: Use Tab to complete commands and paths; use Up/Down for history.`); }
+        function guide() { print(`WELCOME TO ANTO JEROME A'S WORKSTATION\n\n1. List portfolio sections:   ls\n2. Read the profile:          cat about/about.txt\n3. Explore projects:          cd projects && ls\n   Then enter one:            cd sentinel-ai\n   Run its visualization:     ./run_project.sh\n4. See skills:                cat ~/skills/skills.txt\n5. View experience:           cat ~/experience/experience.txt\n6. Get in touch:              cat ~/contact/contact.txt\n\nAlso available: achievements, certifications, education, download resume\nEaster eggs: coffee, matrix, fortune, uname -a`); }
+        function neofetch() { print(`       .--.                         ${PROFILE.username}@portfolio\n      |o_o |                        -------------------------\n      |:_/ |                        OS: Portfolio Linux 24.04\n     //   \\\\ \\                       Host: ANTO-JEROME-A\n    (|     | )                      Shell: anto-shell 1.0\n   /'\\_   _/\\\`\\                     Role: ${PROFILE.role}\n   \\___)=(___/                     Primary: Java\n                                  Focus: AI + Cybersecurity\n                                  Projects: 2\n                                  Status: Online`,'ascii'); }
+        function manual(name) { const pages = { ls:'ls - list directory contents', cd:'cd - change the working directory', cat:'cat - concatenate and print files', grep:'grep - search for lines matching text', neofetch:'neofetch - display system and portfolio information', guide:'guide - begin a curated tour of this portfolio' }; print(pages[name] || 'No manual entry for ' + (name || 'that command') + '. Try: help'); }
+        function execute(raw) {
+          const text = raw.trim(); if (!text) return;
+          history.push(text); historyIndex = history.length; persist();
+          // Supports the friendly project-navigation form shown in the guide.
+          const pieces = text.split(/\s*&&\s*/); if (pieces.length > 1) { pieces.forEach(executePart); return; }
+          executePart(text);
+        }
+        function executePart(text) {
+          const args = text.match(/(?:[^\s"]+|"[^"]*")+/g) || []; const command = (args.shift() || '').replace(/^\s+|\s+$/g, ''); const clean = args.map(a => a.replace(/^"|"$/g, ''));
+          if (command === 'clear') { output.innerHTML = ''; return; }
+          if (command === 'help') return help(); if (command === 'guide' || command === 'tutorial') return guide(); if (command === 'pwd') return print(cwd);
+          if (command === 'ls') { const paths = clean.filter(arg => !arg.startsWith('-')); return list(resolve(paths, cwd), clean.includes('-a') || clean.includes('-la') || clean.includes('-al')); }
+          if (command === 'cd') { const target = resolve(clean, HOME); if (!nodes[target]) return error('cd: ' + (clean[0] || '~') + ': No such file or directory'); if (nodes[target].type !== 'dir') return error('cd: ' + clean[0] + ': Not a directory'); cwd = target; expanded.add(target); updatePrompt(); renderExplorer(); return; }
+          if (command === 'cat') { if (!clean[0]) return error('cat: missing file operand'); const path = resolve(clean); const node = nodes[path]; if (!node) return error('cat: ' + clean[0] + ': No such file or directory'); if (node.type === 'dir') return error('cat: ' + clean[0] + ': Is a directory'); openFile(path); if (node.type === 'script') return print('#!/usr/bin/env portfolio-sh\n# Simulated project runner. Execute with: ./run_project.sh'); return print(node.content, node.className || ''); }
+          if (command === './run_project.sh' || command === './run.sh' || command === 'bash') { const path = command === 'bash' ? resolve(clean) : normalize(command); const node = nodes[path]; if (!node || node.type !== 'script') return error('bash: ' + (clean[0] || command) + ': No such file or directory'); openFile(path); return print(node.content, 'ascii'); }
+          if (command === 'mkdir' || command === 'touch') { if (!clean[0]) return error(command + ': missing operand'); const path = resolve(clean); if (nodes[path]) return error(command + ': cannot create \'' + clean[0] + '\': File exists'); const parent = normalize(path + '/..'); if (!nodes[parent] || nodes[parent].type !== 'dir') return error(command + ': cannot create \'' + clean[0] + '\': No such file or directory'); const node = { type: command === 'mkdir' ? 'dir' : 'file', content: command === 'touch' ? '' : undefined, user:true }; nodes[path] = node; userNodes[path] = node; persist(); return; }
+          if (command === 'rm') { if (!clean[0]) return error('rm: missing operand'); const path = resolve(clean); if (!nodes[path]) return error('rm: cannot remove \'' + clean[0] + '\': No such file or directory'); if (!nodes[path].user) return error('rm: cannot remove \'' + clean[0] + '\': Permission denied'); Object.keys(nodes).filter(k => k === path || k.startsWith(path + '/')).forEach(k => { delete nodes[k]; delete userNodes[k]; }); persist(); return; }
+          if (command === 'echo') return print(clean.join(' '));
+          if (command === 'grep') { const term = clean[0]; const path = resolve(clean.slice(1)); const node = nodes[path]; if (!term || !clean[1]) return error('Usage: grep <term> <file>'); if (!node) return error('grep: ' + clean[1] + ': No such file or directory'); if (node.type === 'dir') return error('grep: ' + clean[1] + ': Is a directory'); const matches = node.content.split('\n').filter(line => line.toLowerCase().includes(term.toLowerCase())); return matches.length ? print(matches.join('\n')) : print('', ''); }
+          if (command === 'history') return print(history.map((item, i) => String(i + 1).padStart(4) + '  ' + item).join('\n'));
+          if (command === 'whoami') return print(PROFILE.username);
+          if (command === 'date') return print(new Date().toString());
+          if (command === 'neofetch' || command === 'screenfetch' || command === 'profile') return neofetch();
+          if (command === 'man') return manual(clean[0]);
+          if (command === 'chmod') return print('chmod: simulated mode update accepted (no filesystem permissions changed).');
+          if (command === 'sudo') return clean.length ? error('sudo: ' + clean.join(' ') + ': permission denied (this portfolio runs in a browser)') : error('sudo: a command is required');
+          if (command === 'apt' || command === 'apt-get') return print('Reading package lists... Done\nBuilding dependency tree... Done\nThe following packages have been kept back: productivity, self-doubt\n0 upgraded, 0 newly installed. Your curiosity is already up to date.');
+          if (command === 'download' && clean[0] === 'resume') { const link = document.createElement('a'); link.href = location.protocol === 'file:' ? 'public/Anto_Jerome_A_Resume.pdf' : '/Anto_Jerome_A_Resume.pdf'; link.download = 'Anto_Jerome_A_Resume.pdf'; link.click(); return print('Downloading Anto_Jerome_A_Resume.pdf...'); }
+          if (command === 'open' && ['github', 'linkedin', 'leetcode'].includes(clean[0])) return print(clean[0] + ': available on resume; a public URL was not provided.');
+          if (command === 'coffee') return print('Brewing... [##########] 100%\nA good idea is now statistically more likely.', 'warn');
+          if (command === 'matrix') return print('Wake up, ' + PROFILE.username + '. The terminal has you.', 'ascii');
+          if (command === 'fortune') return print('"The best interface is one that helps someone move."');
+          if (command === 'uname' && clean[0] === '-a') return print('Linux portfolio 6.8.0-client-side #1 SMP browser x86_64 GNU/Linux');
+          if (command === 'reset') { userNodes = {}; history = []; nodes = baseNodes(); cwd = HOME; updatePrompt(); persist(); return print('Saved terminal state reset. Welcome back.'); }
+          error(command + ': command not found. Type \"help\" to see available commands.');
+        }
+        function completion() {
+          const value = input.value; const tokens = value.split(/\s+/); const last = tokens[tokens.length - 1]; const commands = ['ls','cd','pwd','cat','mkdir','touch','rm','clear','help','guide','profile','neofetch','screenfetch','date','echo','grep','chmod','man','history','sudo','apt','apt-get','download','open','whoami','coffee','matrix','fortune','uname','reset'];
+          let candidates; if (tokens.length === 1) candidates = commands.filter(item => item.startsWith(last)); else { const dir = last.includes('/') ? normalize(last.slice(0, last.lastIndexOf('/') + 1)) : cwd; const start = last.includes('/') ? last.slice(last.lastIndexOf('/') + 1) : last; candidates = children(dir).map(p => (last.includes('/') ? last.slice(0, last.lastIndexOf('/') + 1) : '') + p.split('/').pop() + (nodes[p].type === 'dir' ? '/' : '')).filter(item => item.startsWith(last)); }
+          if (candidates.length === 1) { tokens[tokens.length - 1] = candidates[0]; input.value = tokens.join(' '); } else if (candidates.length > 1) print(candidates.join('  ')); scrollBottom();
+        }
+        let terminalStarted = false;
+        function boot() { const lines = ['[ OK ] Initializing portfolio kernel', '[ OK ] Loading user profile', '[ OK ] Mounting /projects', '[ OK ] Loading verified resume data', '[ OK ] Starting desktop environment', '[ OK ] Starting terminal', '[ OK ] System ready']; let i = 0; const tick = () => { if (i < lines.length) { print(lines[i], 'boot boot-ok'); i += 1; setTimeout(tick, 140); } else { print(''); print('Ubuntu 24.04.1 LTS', 'dim'); print('anto tty1', 'dim'); print(''); print('Welcome, ' + PROFILE.name + '.', 'heading'); print(''); form.hidden = false; input.focus(); updatePrompt(); scrollBottom(); } }; tick(); }
+        function startTerminal() { document.querySelector('.shell').hidden = false; terminal.hidden = false; document.getElementById('terminal-resize').hidden = false; if (!terminalStarted) { terminalStarted = true; output.innerHTML = ''; form.hidden = true; boot(); } else input.focus(); }
+        restore(); openFiles.push(activeFile); renderExplorer(); renderEditor(); form.hidden = true; updatePrompt();
+        form.addEventListener('submit', event => { event.preventDefault(); const command = input.value; if (!command.trim()) return; print(promptEl.textContent + ' ' + command, 'dim'); input.value = ''; execute(command); scrollBottom(); });
+        input.addEventListener('keydown', event => { if (event.key === 'Tab') { event.preventDefault(); completion(); } if (event.key === 'ArrowUp') { event.preventDefault(); if (history.length) { historyIndex = Math.max(0, historyIndex - 1); input.value = history[historyIndex]; } } if (event.key === 'ArrowDown') { event.preventDefault(); if (history.length) { historyIndex = Math.min(history.length, historyIndex + 1); input.value = historyIndex === history.length ? '' : history[historyIndex]; } } if (event.ctrlKey && event.key.toLowerCase() === 'l') { event.preventDefault(); output.innerHTML = ''; } if (event.ctrlKey && event.key.toLowerCase() === 'c') { event.preventDefault(); input.value = ''; } });
+        document.getElementById('collapse-explorer').addEventListener('click', toggleExplorer); document.getElementById('collapse-inspector').addEventListener('click', toggleInspector);
+        paletteInput.addEventListener('input', renderPalette); paletteInput.addEventListener('keydown', event => { if (event.key === 'Escape') { paletteBackdrop.hidden = true; input.focus(); } if (event.key === 'Enter') { const first = paletteResults.querySelector('.palette-option'); if (first) first.click(); } }); paletteBackdrop.addEventListener('click', event => { if (event.target === paletteBackdrop) paletteBackdrop.hidden = true; });
+        document.addEventListener('keydown', event => { if (paletteBackdrop.hidden === false) return; if (!event.ctrlKey) return; const key = event.key.toLowerCase(); if (key === 'k') { event.preventDefault(); openPalette('commands'); } if (key === 'p') { event.preventDefault(); openPalette('files'); } if (key === 'b') { event.preventDefault(); toggleExplorer(); } if (key === 'j' || event.key === '`') { event.preventDefault(); toggleTerminal(); } if (key === 'w') { event.preventDefault(); const index = openFiles.indexOf(activeFile); if (index >= 0) { openFiles.splice(index, 1); activeFile = openFiles[index - 1] || HOME + '/README.txt'; renderEditor(); renderExplorer(); } } if (key === '1') { event.preventDefault(); document.getElementById('explorer').focus(); } if (key === '2') { event.preventDefault(); document.getElementById('editor').focus(); } if (key === '3') { event.preventDefault(); input.focus(); } });
+        function resizePanel(handle, axis, apply) { let start = 0; let initial = 0; handle.addEventListener('pointerdown', event => { start = axis === 'x' ? event.clientX : event.clientY; initial = axis === 'x' ? document.getElementById('explorer').getBoundingClientRect().width : terminal.getBoundingClientRect().height; handle.setPointerCapture(event.pointerId); const move = moveEvent => apply(initial + ((axis === 'x' ? moveEvent.clientX : moveEvent.clientY) - start)); const up = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); }; handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); }); }
+        resizePanel(document.getElementById('left-resize'), 'x', width => { const safe = Math.max(150, Math.min(380, width)); workspace.style.gridTemplateColumns = safe + 'px 5px minmax(0,1fr) 5px 190px'; localStorage.setItem('portfolio-left-width', safe); });
+        document.getElementById('right-resize').addEventListener('pointerdown', event => { const start = event.clientX; const initial = document.getElementById('inspector').getBoundingClientRect().width; const handle = event.currentTarget; handle.setPointerCapture(event.pointerId); const move = moveEvent => { const safe = Math.max(150, Math.min(340, initial - (moveEvent.clientX - start))); workspace.style.gridTemplateColumns = (document.getElementById('explorer').getBoundingClientRect().width || 220) + 'px 5px minmax(0,1fr) 5px ' + safe + 'px'; localStorage.setItem('portfolio-right-width', safe); }; const up = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); }; handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); });
+        resizePanel(document.getElementById('terminal-resize'), 'y', height => { const safe = Math.max(150, Math.min(window.innerHeight * .62, height)); document.querySelector('.shell').style.gridTemplateRows = 'auto minmax(220px,1fr) 5px ' + safe + 'px 24px'; localStorage.setItem('portfolio-terminal-height', safe); });
+        const savedLeft = Number(localStorage.getItem('portfolio-left-width')); const savedRight = Number(localStorage.getItem('portfolio-right-width')); const savedTerminal = Number(localStorage.getItem('portfolio-terminal-height')); if (savedLeft || savedRight) workspace.style.gridTemplateColumns = (savedLeft || 220) + 'px 5px minmax(0,1fr) 5px ' + (savedRight || 190) + 'px'; if (savedTerminal) document.querySelector('.shell').style.gridTemplateRows = 'auto minmax(220px,1fr) 5px ' + savedTerminal + 'px 24px';
+        terminal.addEventListener('click', () => input.focus());
+        const monitor = document.getElementById('monitor-window');
+        const processList = document.getElementById('process-list');
+        const processData = [['portfolio-shell', '2.4%', '118 MB'], ['vite-client', '0.8%', '46 MB'], ['system-monitor', '1.1%', '32 MB'], ['network-manager', '0.2%', '18 MB']];
+        processData.forEach(row => { const item = document.createElement('div'); item.className = 'process-row'; item.textContent = row[0]; const metrics = document.createElement('span'); metrics.textContent = row[1] + '  ' + row[2]; item.appendChild(metrics); processList.appendChild(item); });
+        const shell = document.querySelector('.shell'); const terminalDockButtons = document.querySelectorAll('.dock [data-open="terminal"]');
+        function setTerminalDockState(active) { terminalDockButtons.forEach(button => button.classList.toggle('active', active)); }
+        function closeTerminal() { shell.hidden = true; terminal.hidden = true; document.getElementById('terminal-resize').hidden = true; setTerminalDockState(false); }
+        function minimizeTerminal() { shell.hidden = true; setTerminalDockState(false); }
+        function maximizeTerminal() { shell.classList.toggle('maximized'); }
+        document.getElementById('close-shell').addEventListener('click', closeTerminal);
+        document.getElementById('minimize-shell').addEventListener('click', minimizeTerminal);
+        document.getElementById('maximize-shell').addEventListener('click', maximizeTerminal);
+        function openDesktop(target) { if (target === 'terminal') { startTerminal(); setTerminalDockState(true); } if (target === 'portfolio') { shell.hidden = false; terminal.hidden = true; document.getElementById('terminal-resize').hidden = true; document.getElementById('explorer').classList.remove('collapsed'); workspace.classList.remove('explorer-off'); openFile(HOME + '/README.txt'); } if (target === 'projects') { shell.hidden = false; terminal.hidden = true; document.getElementById('terminal-resize').hidden = true; openFile(HOME + '/projects/sentinel-ai/README.md'); } if (target === 'resume') execute('download resume'); if (target === 'monitor') { monitor.hidden = false; monitor.style.zIndex = '15'; } }
+        document.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => openDesktop(button.dataset.open)));
+        document.getElementById('close-monitor').addEventListener('click', () => { monitor.hidden = true; });
+        const monitorHandle = monitor.querySelector('.window-handle'); monitorHandle.addEventListener('pointerdown', event => { const startX = event.clientX; const startY = event.clientY; const bounds = monitor.getBoundingClientRect(); const move = moveEvent => { monitor.style.left = Math.max(8, bounds.left + moveEvent.clientX - startX) + 'px'; monitor.style.top = Math.max(32, bounds.top + moveEvent.clientY - startY) + 'px'; monitor.style.right = 'auto'; }; const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); }; document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); });
+        const clock = document.getElementById('desktop-clock'); const updateClock = () => { clock.textContent = new Intl.DateTimeFormat(undefined, { weekday:'short', hour:'2-digit', minute:'2-digit' }).format(new Date()); }; updateClock(); setInterval(updateClock, 30000);
+        setInterval(() => { const cpu = 34 + Math.floor(Math.random() * 25); document.getElementById('cpu-meter').style.background = 'linear-gradient(90deg,#56d97a ' + cpu + '%,#163f24 ' + cpu + '%)'; }, 1800);
+        const loginScreen = document.getElementById('login-screen'); const loginForm = document.getElementById('login-form'); const loginError = document.getElementById('login-error'); const loginHint = document.getElementById('login-hint');
+        const updateLoginClock = () => { const now = new Date(); document.getElementById('login-clock').textContent = new Intl.DateTimeFormat(undefined, { hour:'2-digit', minute:'2-digit', hour12:false }).format(now); document.getElementById('login-date').textContent = new Intl.DateTimeFormat(undefined, { weekday:'long', month:'long', day:'numeric' }).format(now); }; updateLoginClock(); setInterval(updateLoginClock, 30000);
+        document.getElementById('hint-button').addEventListener('click', () => { loginHint.hidden = !loginHint.hidden; });
+        loginForm.addEventListener('submit', event => { event.preventDefault(); const username = document.getElementById('login-username').value.trim(); const password = document.getElementById('login-password').value; if (username !== 'antohint' || password !== 'antohint') { loginError.textContent = 'Authentication failed. Please try again.'; return; } document.body.classList.add('logged-in'); closeTerminal(); loginScreen.classList.add('fade-out'); setTimeout(() => { loginScreen.hidden = true; }, 400); });
+        const fs = document.getElementById('fullscreen'); fs.addEventListener('click', async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch (_) { error('Fullscreen is not available in this browser context.'); } });
+        document.addEventListener('fullscreenchange', () => { const active = Boolean(document.fullscreenElement); fs.textContent = active ? '[x]' : '[ ]'; fs.setAttribute('aria-label', active ? 'Exit fullscreen terminal' : 'Enter fullscreen terminal'); });
+      })();
+    </script>
+  </body>
+</html>
